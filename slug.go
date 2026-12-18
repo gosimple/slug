@@ -143,6 +143,9 @@ func MakeLang(s string, lang string) (slug string) {
 
 	if MaxLength > 0 && EnableSmartTruncate {
 		slug = smartTruncate(slug)
+		if !DisableEndsTrim {
+			slug = strings.TrimRight(slug, "-_")
+		}
 	}
 
 	if AppendTimestamp {

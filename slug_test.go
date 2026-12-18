@@ -690,3 +690,16 @@ func BenchmarkIsSlugLong(b *testing.B) {
 		IsSlug(longStr)
 	}
 }
+
+func TestSmartTruncateTrailingUnderscore(t *testing.T) {
+	oldMax, oldSmart, oldTrim := MaxLength, EnableSmartTruncate, DisableEndsTrim
+	defer func() { MaxLength, EnableSmartTruncate, DisableEndsTrim = oldMax, oldSmart, oldTrim }()
+	MaxLength, EnableSmartTruncate, DisableEndsTrim = 4, true, false
+	if got := Make("abc_def"); got != "abc" || !IsSlug(got) {
+		t.Errorf("truncated slug = %q, want abc", got)
+	}
+	DisableEndsTrim = true
+	if got := Make("abc_def"); got != "abc_" {
+		t.Errorf("with trimming disabled got %q, want abc_", got)
+	}
+}
